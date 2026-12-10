@@ -1,0 +1,65 @@
+@model RestoManager.ViewModels.CustomerDetailsViewModel
+@using RestoManager.Models
+@{
+    ViewData["Title"] = Model.Customer.FullName;
+    var canManage = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire);
+}
+
+@functions {
+    static string StatusLabel(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "Confirmée",
+        ReservationStatus.Cancelled => "Annulée",
+        _ => "Terminée"
+    };
+}
+
+<h1>@Model.Customer.FullName</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Téléphone</dt>
+    <dd class="col-sm-9">@Model.Customer.Phone</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.Customer.Email</dd>
+</dl>
+
+<p>
+    @if (canManage)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Customer.Id">Modifier</a>
+    }
+    <a class="btn btn-secondary" asp-action="Index">Retour à la liste</a>
+</p>
+
+<h2 class="h4 mt-4">Historique des réservations</h2>
+
+@if (!Model.Reservations.Any())
+{
+    <p class="text-muted">Aucune réservation pour ce client.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date et heure</th>
+                    <th>Table</th>
+                    <th>Convives</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Reservations)
+            {
+                <tr>
+                    <td>@r.StartUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@r.Table.Number</td>
+                    <td>@r.PartySize</td>
+                    <td>@StatusLabel(r.Status)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

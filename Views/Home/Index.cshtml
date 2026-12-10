@@ -1,0 +1,69 @@
+﻿@model RestoManager.ViewModels.HomeViewModel
+@using RestoManager.Models
+@{
+    ViewData["Title"] = "Accueil";
+    var front = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire) || User.IsInRole(Roles.Serveur);
+    var kitchen = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire) || User.IsInRole(Roles.Cuisinier);
+}
+
+<h1 class="mb-1">Bonjour @User.Identity?.Name</h1>
+<p class="text-muted mb-4">Voici l'état du restaurant en ce moment.</p>
+
+<div class="row g-3 mb-4">
+    @if (Model.ShowRevenue)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card">
+                <div class="stat-value">@Model.RevenueToday.ToString("0.00")</div>
+                <div class="stat-label">MAD encaissés aujourd'hui</div>
+            </div>
+        </div>
+    }
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="stat-value">@Model.ActiveOrders</div>
+            <div class="stat-label">Commandes en cours</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="stat-value">@Model.ToPrepare</div>
+            <div class="stat-label">À préparer en cuisine</div>
+        </div>
+    </div>
+    @if (front)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card">
+                <div class="stat-value">@Model.FreeTables</div>
+                <div class="stat-label">Tables libres</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card">
+                <div class="stat-value">@Model.OccupiedTables</div>
+                <div class="stat-label">Tables occupées</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card">
+                <div class="stat-value">@Model.ReservationsToday</div>
+                <div class="stat-label">Réservations aujourd'hui</div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4">Accès rapide</h2>
+<div class="quick-actions d-flex flex-wrap gap-2">
+    @if (front)
+    {
+        <a class="btn btn-primary" asp-controller="Orders" asp-action="Create">Nouvelle commande</a>
+        <a class="btn btn-outline-primary" asp-controller="Reservations" asp-action="Index">Réservations</a>
+        <a class="btn btn-outline-primary" asp-controller="Tables" asp-action="Index">Tables</a>
+    }
+    @if (kitchen)
+    {
+        <a class="btn btn-warning" asp-controller="Orders" asp-action="Kitchen">Écran cuisine</a>
+    }
+</div>

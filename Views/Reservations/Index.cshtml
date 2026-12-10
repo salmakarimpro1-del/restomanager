@@ -1,0 +1,114 @@
+@model RestoManager.ViewModels.ReservationListViewModel
+@using RestoManager.Models
+@{
+    ViewData["Title"] = "Réservations";
+    var canManage = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire);
+    var now = DateTime.UtcNow;
+}
+
+@functions {
+    static (string Label, string Css) Describe(Reservation r, DateTime now) => r.Status switch
+    {
+        ReservationStatus.Cancelled => ("Annulée", "bg-danger"),
+        ReservationStatus.Completed => ("Terminée", "bg-secondary"),
+        _ => r.EndUtc < now ? ("Passée", "bg-secondary") : ("Confirmée", "bg-success")
+    };
+}
+
+<h1>Réservations</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<p>
+    @if (canManage)
+    {
+        <a class="btn btn-primary" asp-action="Create">Nouvelle réservation</a>
+    }
+    <a class="btn btn-outline-primary" asp-action="FreeTables">Chercher une table libre</a>
+</p>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+        <label class="form-label" for="date">Jour</label>
+        <input type="date" id="date" name="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <div class="form-check">
+            <input type="checkbox" id="history" name="history" value="true" class="form-check-input" checked="@Model.History" />
+            <label class="form-check-label" for="history">Afficher l'historique</label>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">Aucune réservation.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Client</th>
+                    <th>Table</th>
+                    <th>Convives</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Items)
+            {
+                var (label, css) = Describe(r, now);
+                <tr>
+                    <td>@r.StartUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@r.EndUtc.ToLocalTime().ToString("HH:mm")</td>
+                    <td>
+                        <a asp-controller="Customers" asp-action="Details" asp-route-id="@r.CustomerId">@r.Customer.FullName</a>
+                    </td>
+                    <td>@r.Table.Number</td>
+                    <td>@r.PartySize</td>
+                    <td><span class="badge @css">@label</span></td>
+                    <td class="text-end text-nowrap">
+                        @if (canManage && r.Status == ReservationStatus.Confirmed && r.EndUtc >= now)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.Id">Modifier</a>
+                            <form asp-action="Cancel" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Annuler cette réservation ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                   asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))" asp-route-history="@Model.History">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                   asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))" asp-route-history="@Model.History">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}

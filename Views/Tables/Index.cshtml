@@ -1,0 +1,77 @@
+@model List<RestoManager.ViewModels.TableListItem>
+@using RestoManager.Models
+@{
+    ViewData["Title"] = "Tables";
+    var canManage = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire);
+}
+
+@functions {
+    static (string Label, string Css) Describe(TableStatus status) => status switch
+    {
+        TableStatus.Available => ("Disponible", "bg-success"),
+        TableStatus.Occupied => ("Occupée", "bg-danger"),
+        TableStatus.Reserved => ("Réservée", "bg-warning text-dark"),
+        _ => ("Hors service", "bg-secondary")
+    };
+}
+
+<h1>Tables</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (canManage)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Nouvelle table</a></p>
+}
+
+<p class="text-muted">
+    Disponibles : @(Model.Count(i => i.DisplayStatus == TableStatus.Available))
+    &middot; Occupées : @(Model.Count(i => i.DisplayStatus == TableStatus.Occupied))
+    &middot; Réservées : @(Model.Count(i => i.DisplayStatus == TableStatus.Reserved))
+    &middot; Hors service : @(Model.Count(i => i.DisplayStatus == TableStatus.OutOfService))
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aucune table pour le moment.</p>
+}
+
+<div class="row g-3">
+@foreach (var item in Model)
+{
+    var t = item.Table;
+    var (label, css) = Describe(item.DisplayStatus);
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Table @t.Number</h5>
+                <p class="card-text mb-1">@t.Capacity places</p>
+                <p class="card-text text-muted">@t.Location</p>
+                <span class="badge @css">@label</span>
+            </div>
+            @if (canManage)
+            {
+                <div class="card-footer d-flex gap-1 flex-wrap">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@t.Id">Modifier</a>
+                    <form asp-action="ToggleOutOfService" asp-route-id="@t.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                            @(t.Status == TableStatus.OutOfService ? "Remettre en service" : "Hors service")
+                        </button>
+                    </form>
+                    <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Supprimer cette table ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}
+</div>

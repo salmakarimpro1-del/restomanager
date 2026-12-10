@@ -1,0 +1,22 @@
+# .NET build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Python environments and bytecode
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local database and secrets
+db.sqlite3
+.env
+.env.*
+!.env.example
+
+# Publish output
+publish/

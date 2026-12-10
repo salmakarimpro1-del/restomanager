@@ -1,0 +1,49 @@
+@model RestoManager.ViewModels.ReservationForm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Nouvelle réservation" : "Modifier la réservation";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CustomerId" class="form-label"></label>
+            <select asp-for="CustomerId" asp-items="Model.Customers" class="form-select">
+                <option value="0">-- Choisir un client --</option>
+            </select>
+            <span asp-validation-for="CustomerId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="TableId" class="form-label"></label>
+            <select asp-for="TableId" asp-items="Model.Tables" class="form-select">
+                <option value="0">-- Choisir une table --</option>
+            </select>
+            <span asp-validation-for="TableId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Start" class="form-label"></label>
+            <input asp-for="Start" type="datetime-local" class="form-control" />
+            <span asp-validation-for="Start" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="PartySize" class="form-label"></label>
+            <input asp-for="PartySize" type="number" min="1" class="form-control" />
+            <span asp-validation-for="PartySize" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

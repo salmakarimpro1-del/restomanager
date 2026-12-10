@@ -1,0 +1,65 @@
+﻿@using RestoManager.Models
+
+<li class="side-item">
+    <a class="side-link" asp-controller="Home" asp-action="Index">
+        <span class="side-icon">⌂</span>
+        <span>Accueil</span>
+    </a>
+</li>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="side-section">GESTION DU MENU</li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Categories" asp-action="Index">
+            <span class="side-icon">▦</span>
+            <span>Catégories</span>
+        </a>
+    </li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="MenuItems" asp-action="Index">
+            <span class="side-icon">♨</span>
+            <span>Plats</span>
+        </a>
+    </li>
+}
+
+@if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire) || User.IsInRole(Roles.Serveur))
+{
+    <li class="side-section">SALLE & CLIENTS</li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Tables" asp-action="Index">
+            <span class="side-icon">▤</span>
+            <span>Tables</span>
+        </a>
+    </li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Customers" asp-action="Index">
+            <span class="side-icon">♙</span>
+            <span>Clients</span>
+        </a>
+    </li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Reservations" asp-action="Index">
+            <span class="side-icon">▣</span>
+            <span>Réservations</span>
+        </a>
+    </li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Orders" asp-action="Index">
+            <span class="side-icon">≡</span>
+            <span>Commandes</span>
+        </a>
+    </li>
+}
+
+@if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Gestionnaire) || User.IsInRole(Roles.Cuisinier))
+{
+    <li class="side-section">CUISINE</li>
+    <li class="side-item">
+        <a class="side-link" asp-controller="Orders" asp-action="Kitchen">
+            <span class="side-icon">♨</span>
+            <span>Écran cuisine</span>
+        </a>
+    </li>
+}

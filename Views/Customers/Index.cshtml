@@ -1,0 +1,83 @@
+@model RestoManager.ViewModels.CustomerListViewModel
+@{
+    ViewData["Title"] = "Clients";
+    var canManage = User.IsInRole(RestoManager.Models.Roles.Admin) || User.IsInRole(RestoManager.Models.Roles.Gestionnaire);
+}
+
+<h1>Clients</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (canManage)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Nouveau client</a></p>
+}
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" value="@Model.Q" class="form-control" placeholder="Rechercher par nom, téléphone ou e-mail" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Rechercher</button>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">Aucun client trouvé.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Téléphone</th>
+                    <th>E-mail</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model.Items)
+            {
+                <tr>
+                    <td>@c.FullName</td>
+                    <td>@c.Phone</td>
+                    <td>@c.Email</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@c.Id">Fiche</a>
+                        @if (canManage)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.Id">Modifier</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce client ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-q="@Model.Q">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-q="@Model.Q">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}

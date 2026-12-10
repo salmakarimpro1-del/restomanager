@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RestoManager</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <aside class="sidebar">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span>🍽️</span>
+                    <span>RestoManager</span>
+                </a>
+
+                <div class="side-nav-title">MENU PRINCIPAL</div>
+                <ul class="side-nav">
+                    <partial name="_NavLinks" />
+                </ul>
+
+                <div class="sidebar-footer">
+                    <span>Restaurant Management</span>
+                    <small>Version 1.0</small>
+                </div>
+            </aside>
+        }
+
+        <div class="main">
+            <header class="topbar">
+                <div>
+                    <span class="topbar-label">ESPACE DE GESTION</span>
+                    <h5 class="mb-0">@ViewData["Title"]</h5>
+                </div>
+
+                <div class="topbar-user">
+                    <partial name="_LoginPartial" />
+                </div>
+            </header>
+
+            <main class="content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                &copy; 2026 - RestoManager. Tous droits réservés.
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

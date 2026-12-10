@@ -1,0 +1,68 @@
+@model List<RestoManager.Models.CustomerOrder>
+@using RestoManager.Models
+@using RestoManager.ViewModels
+@{
+    ViewData["Title"] = "Cuisine";
+}
+
+<h1>Cuisine</h1>
+<p class="text-muted">Mise à jour automatique toutes les 15 secondes.</p>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucune commande à préparer.</div>
+}
+
+<div class="row g-3">
+@foreach (var o in Model)
+{
+    var minutes = (int)(DateTime.UtcNow - o.CreatedUtc).TotalMinutes;
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Commande n°@o.Id - Table @o.Table.Number</strong>
+                <span class="badge @OrderStatusInfo.Css(o.Status)">@OrderStatusInfo.Label(o.Status)</span>
+            </div>
+            <div class="card-body">
+                <ul class="mb-2">
+                    @foreach (var i in o.Items)
+                    {
+                        <li>@i.Quantity &times; @i.MenuItem.Name</li>
+                    }
+                </ul>
+                <small class="text-muted">Ouverte il y a @minutes min</small>
+            </div>
+            <div class="card-footer">
+                <form asp-controller="Orders" asp-action="ChangeStatus" asp-route-id="@o.Id" method="post">
+                    <input type="hidden" name="returnTo" value="kitchen" />
+                    @if (o.Status == OrderStatus.Confirmed)
+                    {
+                        <input type="hidden" name="newStatus" value="@((int)OrderStatus.InPreparation)" />
+                        <button type="submit" class="btn btn-warning w-100">Lancer la préparation</button>
+                    }
+                    else
+                    {
+                        <input type="hidden" name="newStatus" value="@((int)OrderStatus.Ready)" />
+                        <button type="submit" class="btn btn-success w-100">Marquer prête</button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function () { location.reload(); }, 15000);
+    </script>
+}

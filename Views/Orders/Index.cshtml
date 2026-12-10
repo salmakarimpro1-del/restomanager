@@ -1,0 +1,88 @@
+@model RestoManager.ViewModels.OrderListViewModel
+@using RestoManager.Models
+@using RestoManager.ViewModels
+@{
+    ViewData["Title"] = "Commandes";
+}
+
+<h1>Commandes</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<p><a class="btn btn-primary" asp-action="Create">Nouvelle commande</a></p>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="active" selected="@(Model.Status is null or "active")">Commandes en cours</option>
+            <option value="all" selected="@(Model.Status == "all")">Toutes les commandes</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s.ToString())">@OrderStatusInfo.Label(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">Aucune commande.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Table</th>
+                    <th>Serveur</th>
+                    <th>Statut</th>
+                    <th>Total</th>
+                    <th>Reste à payer</th>
+                    <th>Créée le</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model.Items)
+            {
+                <tr>
+                    <td>@o.Id</td>
+                    <td>@o.Table.Number</td>
+                    <td>@(string.IsNullOrWhiteSpace(o.Server.FullName) ? o.Server.UserName : o.Server.FullName)</td>
+                    <td><span class="badge @OrderStatusInfo.Css(o.Status)">@OrderStatusInfo.Label(o.Status)</span></td>
+                    <td>@o.Total.ToString("0.00") MAD</td>
+                    <td>@o.RemainingAmount.ToString("0.00") MAD</td>
+                    <td>@o.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.Id">Ouvrir</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-status="@Model.Status">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-status="@Model.Status">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}

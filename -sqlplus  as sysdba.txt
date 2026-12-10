@@ -1,0 +1,24 @@
+-sqlplus / as sysdba
+2-select status from v$instance;
+3-select group#,member from v$logfile;
+4-select group#,members from v$log;
+5-select member from v$logfile;
+6-shutdown immediate
+7-host del C:\APP\PC\VIRTUAL\ORADATA\CDB1\REDO03.LOG C:\APP\PC\VIRTUAL\ORADATA\CDB1\REDO02.LOG C:\APP\PC\VIRTUAL\ORADATA\CDB1\REDO01.LOG
+8-startup
+9-conn / as sysdba
+10-startup mount
+11-recover database until cancel;
+12-alter database open resetlogs;
+13-select group#,sequence#,status,first_change#,next_change# from v$log;
+14-select group#,sequence#,members,status,first_change#,next_change# from v$log;
+
+==========================================================
+ ORACLE - FICHIERS DE JOURNALISATION (REDO LOGS)
+ Dossier : C:\ORACLE\ORADATA\ORCL2\
+==========================================================
+-- Les lignes qui commencent par -- sont des commentaires.
+-- Statuts : CURRENT / ACTIVE / INACTIVE / UNUSED
+-- On ne peut supprimer un groupe que s'il est INACTIVE.
+
+------------------------------------------

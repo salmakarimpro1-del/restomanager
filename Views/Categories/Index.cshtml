@@ -1,0 +1,52 @@
+@model List<RestoManager.Models.Category>
+@{
+    ViewData["Title"] = "Catégories";
+    var isAdmin = User.IsInRole(RestoManager.Models.Roles.Admin);
+}
+
+<h1>Catégories</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (isAdmin)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Nouvelle catégorie</a></p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Nombre de plats</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Description</td>
+            <td>@c.MenuItems.Count</td>
+            <td class="text-end">
+                @if (isAdmin)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.Id">Modifier</a>
+                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Supprimer cette catégorie ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

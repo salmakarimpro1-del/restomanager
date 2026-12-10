@@ -1,0 +1,6 @@
+sqlplus / as sysdba	Se connecter à Oracle avec les privilèges administrateur SYSDBA.
+2	select status from v$instance;	Afficher l'état de l'instance Oracle.
+3	select group#, member from v$logfile;	Afficher les groupes Redo Log et leurs fichiers membres.
+4	select group#, members from v$log;	Afficher le nombre de membres dans chaque groupe Redo Log.
+5	select member from v$logfile;	Afficher uniquement les chemins des fichiers Redo Log.
+6	shutdown immediate	Arrêter proprement la base de données immédiatement.

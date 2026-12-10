@@ -1,0 +1,124 @@
+@model RestoManager.ViewModels.MenuItemListViewModel
+@{
+    ViewData["Title"] = "Plats";
+    var isAdmin = User.IsInRole(RestoManager.Models.Roles.Admin);
+}
+
+<h1>Plats</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (isAdmin)
+{
+    <p><a class="btn btn-primary" asp-action="Create">Nouveau plat</a></p>
+}
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="q" value="@Model.Q" class="form-control" placeholder="Rechercher un plat" />
+    </div>
+    <div class="col-md-3">
+        <select name="categoryId" class="form-select" asp-items="Model.Categories">
+            <option value="">Toutes les catégories</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="availability" class="form-select">
+            <option value="" selected="@(string.IsNullOrEmpty(Model.Availability))">Toutes disponibilités</option>
+            <option value="yes" selected="@(Model.Availability == "yes")">Disponibles</option>
+            <option value="no" selected="@(Model.Availability == "no")">Indisponibles</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Filtrer</button>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">Aucun plat trouvé.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Prix</th>
+                    <th>Préparation</th>
+                    <th>Disponibilité</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var m in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(m.ImagePath))
+                        {
+                            <img src="@m.ImagePath" alt="" class="rounded" style="height:40px;width:40px;object-fit:cover;" />
+                        }
+                    </td>
+                    <td>@m.Name</td>
+                    <td>@m.Category.Name</td>
+                    <td>@m.Price.ToString("0.00") MAD</td>
+                    <td>@m.PrepMinutes min</td>
+                    <td>
+                        @if (m.IsAvailable)
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Indisponible</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@m.Id">Fiche</a>
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@m.Id">Modifier</a>
+                            <form asp-action="ToggleAvailability" asp-route-id="@m.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    @(m.IsAvailable ? "Rendre indisponible" : "Rendre disponible")
+                                </button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce plat ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                   asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId"
+                   asp-route-availability="@Model.Availability">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                   asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId"
+                   asp-route-availability="@Model.Availability">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}
